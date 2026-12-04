@@ -334,7 +334,8 @@
 
   /* ---------- visor 3D: model-viewer local, cargado solo al llegar a la diapositiva ---------- */
   var v3d = $("v3d"), mv = null;
-  var VIEWS = { exterior: "35deg 72deg 62%", superior: "90deg 0deg 70%", nivel1: "30deg 48deg 58%", nivel2: "30deg 48deg 58%" };   // calle en +Z; superior como las láminas: frente a la izquierda
+  var VIEWS = { exterior: "35deg 72deg 34m", superior: "90deg 0deg 40m", nivel1: "20deg 36deg 26m", nivel2: "20deg 36deg 26m" };
+  var TARGETS = { exterior: "auto 2.6m auto", superior: "auto auto auto", nivel1: "auto 0.8m auto", nivel2: "auto 3.6m auto" };   // centro de la vivienda en cada nivel   // calle en +Z; superior como las láminas: frente a la izquierda
   function hasWebGL() {
     try { var c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; }
   }
@@ -348,8 +349,8 @@
     }
     mv = document.createElement("model-viewer");
     [["src", v3d.dataset.src], ["alt", "Modelo 3D interactivo de la vivienda"], ["camera-controls", ""], ["touch-action", "pan-y"],
-     ["interaction-prompt", "none"], ["shadow-intensity", "0.6"], ["exposure", "1.05"], ["camera-orbit", VIEWS.exterior],
-     ["min-camera-orbit", "auto 0deg auto"], ["max-camera-orbit", "auto 95deg auto"], ["interpolation-decay", "120"]]
+     ["interaction-prompt", "none"], ["shadow-intensity", "0.6"], ["exposure", "1.05"], ["camera-orbit", VIEWS.exterior], ["camera-target", TARGETS.exterior],
+     ["min-camera-orbit", "auto 0deg 3m"], ["max-camera-orbit", "auto 95deg auto"], ["interpolation-decay", "120"]]
       .forEach(function (a) { mv.setAttribute(a[0], a[1]); });
     mv.addEventListener("load", function () {
       v3d.classList.add("ready"); v3d.querySelector(".v3d-bar").hidden = false;
@@ -368,7 +369,7 @@
       var view = b.dataset.view === "reset" ? "exterior" : b.dataset.view;
       var src = b.dataset.src || v3d.dataset.src;   // los niveles cargan un modelo recortado sobre ese nivel
       if (mv.getAttribute("src") !== src) mv.setAttribute("src", src);
-      mv.cameraOrbit = VIEWS[view]; mv.cameraTarget = "auto auto auto"; mv.fieldOfView = "auto";
+      mv.cameraOrbit = VIEWS[view]; mv.cameraTarget = TARGETS[view]; mv.fieldOfView = "auto";
       v3d.querySelectorAll("[data-view]").forEach(function (x) {
         if (x.dataset.view !== "reset") x.setAttribute("aria-pressed", x.dataset.view === view ? "true" : "false");
       });
